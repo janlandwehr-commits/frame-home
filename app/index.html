@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=1920,height=1080"><title>Home</title>
+<style>
+html,body{margin:0;width:1920px;height:1080px;background:#000;color:#fff;overflow:hidden;font-family:"SamsungOneUI","SamsungOne","Helvetica Neue",Arial,sans-serif}
+#glow{position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:.55}
+#clock{position:absolute;left:110px;top:84px;font-size:92px;font-weight:200;letter-spacing:2px}
+#date{position:absolute;left:114px;top:200px;font-size:30px;font-weight:300;color:rgba(255,255,255,.6)}
+#title{position:absolute;left:110px;top:430px;font-size:150px;font-weight:200;letter-spacing:-2px}
+#dock{position:absolute;left:338px;bottom:110px;height:236px;width:1244px;border-radius:56px;background:rgba(255,255,255,.07)}
+.tile{position:absolute;top:28px;width:270px;height:180px;line-height:180px;text-align:center;border-radius:36px;transition:transform .18s ease-out;font-size:40px;font-weight:600}
+.tile.focus{transform:scale(1.12) translateY(-10px);box-shadow:0 0 0 4px rgba(255,255,255,.9),0 24px 60px rgba(0,0,0,.8)}
+#toast{position:absolute;left:0;right:0;bottom:36px;text-align:center;font-size:26px;color:rgba(255,255,255,.75)}
+</style></head><body>
+<div id="glow"></div><div id="clock"></div><div id="date"></div><div id="title"></div><div id="dock"></div><div id="toast"></div>
+<script>
+var APPS=[
+{label:'Netflix',re:/netflix/i,ids:['3201907018807','11101200001','org.tizen.netflix-app'],color:'229,9,20',bg:'#000',fg:'#e50914'},
+{label:'Zattoo',re:/zattoo/i,ids:[],color:'255,106,19',bg:'#fff',fg:'#111'},
+{label:'YouTube',re:/^youtube$/i,ids:['111299001912','9Ur5IzDKqV.TizenYouTube'],color:'255,0,51',bg:'#fff',fg:'#111'},
+{label:'Prime Video',re:/prime video/i,ids:['3201910019365','3201512006785','org.tizen.primevideo'],color:'26,152,255',bg:'#0f171e',fg:'#1a98ff'}
+];
+var focus=0,tiles=[],dock=document.getElementById('dock'),toastTimer;
+for(var i=0;i<APPS.length;i++){var t=document.createElement('div');t.className='tile';t.textContent=APPS[i].label;t.style.left=(40+i*298)+'px';t.style.background=APPS[i].bg;t.style.color=APPS[i].fg;dock.appendChild(t);tiles.push(t);}
+function render(){for(var i=0;i<tiles.length;i++){tiles[i].className='tile'+(i===focus?' focus':'');}
+document.getElementById('title').textContent=APPS[focus].label;
+document.getElementById('glow').style.background='radial-gradient(ellipse 1100px 620px at 30% 100%, rgba('+APPS[focus].color+',.55), rgba(0,0,0,0) 70%)';}
+function toast(m){var el=document.getElementById('toast');el.textContent=m;clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.textContent='';},5000);}
+function pad(n){return n<10?'0'+n:''+n;}
+var DAYS=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+var MONTHS=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+function tick(){var d=new Date();document.getElementById('clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes());document.getElementById('date').textContent=DAYS[d.getDay()]+', '+d.getDate()+'. '+MONTHS[d.getMonth()];}
+function resolve(){try{tizen.application.getAppsInfo(function(list){for(var a=0;a<APPS.length;a++){for(var k=0;k<list.length;k++){if(APPS[a].re.test(list[k].name||'')&&APPS[a].ids.indexOf(list[k].id)<0){APPS[a].ids.unshift(list[k].id);break;}}}},function(){});}catch(e){}}
+function launch(app,n){if(n>=app.ids.length){toast(app.label+' ließ sich nicht starten.');return;}
+try{tizen.application.launch(app.ids[n],function(){},function(){launch(app,n+1);});}catch(e){toast('Start nicht möglich ('+e.name+').');}}
+document.addEventListener('keydown',function(e){var k=e.keyCode;
+if(k===37){focus=(focus+APPS.length-1)%APPS.length;render();}
+else if(k===39){focus=(focus+1)%APPS.length;render();}
+else if(k===13){launch(APPS[focus],0);}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){tick();resolve();}});
+render();tick();setInterval(tick,10000);resolve();
+</script></body></html>
