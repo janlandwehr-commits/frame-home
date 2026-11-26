@@ -1,0 +1,9 @@
+{
+  "name": "frame-home",
+  "version": "1.0.0",
+  "description": "Aufgeraeumter Startbildschirm fuer Samsung The Frame (TizenBrew-Modul)",
+  "packageType": "app",
+  "appName": "Home",
+  "appPath": "app/index.html",
+  "keys": []
+}
